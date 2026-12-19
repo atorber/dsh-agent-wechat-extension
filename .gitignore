@@ -5,6 +5,7 @@ node_modules/
 Thumbs.db
 
 # Docs site build output
+docs/dist/
 docs/.astro/
 docs/src/content/docs/reference/
 docs/public/og/

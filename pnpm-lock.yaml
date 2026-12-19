@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       '@agent-wechat/shared':
-        specifier: workspace:*
+        specifier: file:vendor/shared
         version: link:vendor/shared
       '@deepseek-ai/schemastery':
         specifier: 3.19.0
