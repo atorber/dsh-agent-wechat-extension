@@ -1,10 +1,10 @@
-// Client half of @atorber/deepseek-harness-extension: a visual settings
+// Client half of @atorber/dsh-agent-wechat-extension: a visual settings
 // page for the WeChat channel plugin, rendered in two host surfaces:
 //   1. the Plugins page's `plugins.bundle.config` slot (keyed by package name),
 //   2. the Settings panel's `settings.section` list slot (id we own).
 // Configuration values are read from and written through the Host's
 // `configForms` service (namespace = our Loader entry id, declared in
-// cordis.patch.yml as `deepseek-harness-extension`), so every edit lands in the
+// cordis.patch.yml as `dsh-agent-wechat-extension`), so every edit lands in the
 // profile patch and is validated against the plugin's Config schema before it
 // is applied. Values are never shown as secrets here: `tokenCredentialRef` and
 // `apiKeyCredentialRef` name harness credentials; the secrets themselves live
@@ -14,7 +14,7 @@
 // like dsh-connect-workbuddy / dsh-cost-meter — react and DSH client packages
 // come from the browser module table via `require` and are never bundled.
 window.__ModuleLoader__.load({
-  id: '@atorber/deepseek-harness-extension',
+  id: '@atorber/dsh-agent-wechat-extension',
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;
@@ -745,13 +745,13 @@ window.__ModuleLoader__.load({
     // missing configForms service degrades to a console error, never a crash).
     // ---------------------------------------------------------------------------
     const inject = ['slots', 'locale'];
-    const PKG_NAME = '@atorber/deepseek-harness-extension';
+    const PKG_NAME = '@atorber/dsh-agent-wechat-extension';
     const SECTION_ID = 'wechat-channel';
     const NS = 'wechat.channel.config';
     // describe() keys a form by the Loader entry id; cover the spellings a
     // profile patch could produce (workbuddy's lesson), then fall back to a
     // pattern match over whatever is actually served.
-    const NS_CANDIDATES = ['deepseek-harness-extension', 'include:deepseek-harness-extension', PKG_NAME];
+    const NS_CANDIDATES = ['dsh-agent-wechat-extension', 'include:dsh-agent-wechat-extension', PKG_NAME];
 
     function apply(ctx) {
       try {
@@ -805,7 +805,7 @@ window.__ModuleLoader__.load({
         if (forms && typeof forms.whileServed === 'function') {
           ctx.effect(() => forms.whileServed(NS_CANDIDATES, (served) => {
             const ns = NS_CANDIDATES.find((candidate) => served.has(candidate))
-              ?? [...served].find((name) => /wechat|deepseek-harness/i.test(name));
+              ?? [...served].find((name) => /wechat/i.test(name));
             controller.attach(ns === undefined ? undefined : forms.get(ns));
             // Re-register on the served edge: the renderer caches inject results
             // by identity, so late binding only works if old entries are disposed.

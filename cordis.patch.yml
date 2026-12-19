@@ -1,4 +1,4 @@
 - insert:
-    - id: deepseek-harness-extension
-      name: '@atorber/deepseek-harness-extension'
+    - id: dsh-agent-wechat-extension
+      name: '@atorber/dsh-agent-wechat-extension'
       config: {}

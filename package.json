@@ -1,5 +1,5 @@
 {
-  "name": "@atorber/deepseek-harness-extension",
+  "name": "@atorber/dsh-agent-wechat-extension",
   "version": "4.11.0",
   "type": "module",
   "description": "agent-wechat WeChat channel for DeepSeek Harness (Cordis) hosts — native daemon bridge, per-thread agent routing, and WeChat tools",

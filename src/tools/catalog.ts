@@ -70,7 +70,7 @@ export function wechatToolCatalog(): CatalogToolEntry[] {
 /**
  * Plain-data description of the plugin configuration surface. Hand-maintained
  * next to the schemastery `Config` in index.ts; the interface listing renders
- * it into `interfaces/dsh/config.txt`.
+ * it into `interfaces/config.txt`.
  */
 export interface CatalogConfigEntry {
   readonly path: string;

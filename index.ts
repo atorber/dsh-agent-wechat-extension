@@ -1,5 +1,5 @@
 /**
- * @atorber/deepseek-harness-extension — DSH WeChat channel plugin.
+ * @atorber/dsh-agent-wechat-extension — DSH WeChat channel plugin.
  *
  * Entry contract: `inject` + `Config` + `apply(ctx, config)`. The real runtime
  * is assembled by the host binding (DESIGN.md §2 layering): storage, reply

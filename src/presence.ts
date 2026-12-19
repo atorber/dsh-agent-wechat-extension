@@ -41,7 +41,7 @@ export function resolveReadPolicy(value: unknown): ReadPolicy {
 
 const MAX_TYPING_THREAD_ID_BYTES = 256;
 
-// Matches `packages/shared/src/typing.ts` (and `wechat-core` system peers).
+// Matches `vendor/shared/src/typing.ts` (and `wechat-core` system peers).
 const TYPING_SYSTEM_PEERS = new Set([
   'filehelper',
   'weixin',

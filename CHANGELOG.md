@@ -1,4 +1,4 @@
-# @atorber/deepseek-harness-extension
+# @atorber/dsh-agent-wechat-extension
 
 ## 4.11.0
 

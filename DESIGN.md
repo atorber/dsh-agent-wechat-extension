@@ -1,8 +1,8 @@
-# deepseek-harness-extension 设计与实施方案（评审稿）
+# dsh-agent-wechat-extension 设计与实施方案（评审稿）
 
 > 状态：待评审。本文档是开发前的设计交付物，确认后按 §9 里程碑实施。
-> 参考实现：`packages/openclaw-extension`（`@agent-wechat/agent-wechat` 3.0.0-beta.1）与 `docs/src/content/docs/openclaw/` 8 篇文档。
-> 目标目录：`packages/deepseek-harness-extension`。所有行号引用基于 main@`8735aac2` 与本机 DSH 0.2.2-rc.1 安装。
+> 参考实现：`openclaw-extension`（`@agent-wechat/agent-wechat` 3.0.0-beta.1）与 `docs/src/content/docs/openclaw/` 8 篇文档。
+> 目标仓库：独立的 `dsh-agent-wechat-extension`（`@atorber/dsh-agent-wechat-extension`）。所有行号引用基于 agent-wechat main@`8735aac2` 与本机 DSH 0.2.2-rc.1 安装。
 
 ---
 
@@ -187,7 +187,7 @@ Config schema 保留 OpenClaw 字段语义（`types.ts:15-41`），两处改动�
 
 ## 8. 仓库集成与质量
 
-- **包**：`@atorber/deepseek-harness-extension`；`tsconfig` NodeNext strict（对齐 `openclaw-extension/tsconfig.json:2-17`）；esbuild ESM bundle；devDep `@deepseek-ai/dsh@0.2.2-rc.1`（类型来源，具体 peer/bundle 策略 M0 验证）；依赖 workspace `@agent-wechat/shared`。
+- **包**：`@atorber/dsh-agent-wechat-extension`；`tsconfig` NodeNext strict（对齐 `openclaw-extension/tsconfig.json:2-17`）；esbuild ESM bundle；devDep `@deepseek-ai/dsh@0.2.2-rc.1`（类型来源，具体 peer/bundle 策略 M0 验证）；依赖 vendored `@agent-wechat/shared`（`vendor/shared`）。
 - **AGENTS.md 义务**：用户可见功能带 changeset；每个 PR 跑并提交 `pnpm interfaces` 产物（`AGENTS.md:27-44`）。Q5 已裁决：本包纳入 `scripts/interfaces`（`index.mjs:47-50` 增列）与 release policy fixed version group（`scripts/release/policy.mjs:8`）。
 - **测试**：node:test 风格对齐 openclaw-extension（97 个 TS 文件中的测试语义尽量平移）：mock Host ctx（tools/agents/storageDomain/attachments/credentials/sessionQuery/events）+ fake daemon（shared 协议回放）。安全不变量逐条有对应测试（access-before-media、24h/100、needs_review、幂等、owner 绑定、archive 默认 deny、fails-closed 语音）。
 - **验证红线**：不向 live bot 发消息；端到端用隔离测试账号/容器（`AGENTS.md:24`）。
