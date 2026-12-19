@@ -1,6 +1,4 @@
 node_modules/
-dist/
-vendor/shared/dist/
 .turbo/
 *.log
 .DS_Store

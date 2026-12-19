@@ -38,7 +38,7 @@
     "interfaces:check": "node scripts/interface-listing.mjs --check"
   },
   "dependencies": {
-    "@agent-wechat/shared": "workspace:*",
+    "@agent-wechat/shared": "file:vendor/shared",
     "@deepseek-ai/schemastery": "3.19.0",
     "ws": "8.22.0",
     "zod": "4.4.3"
