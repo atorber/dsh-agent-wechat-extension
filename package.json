@@ -4,6 +4,7 @@
   "type": "module",
   "description": "agent-wechat WeChat channel for DeepSeek Harness (Cordis) hosts — native daemon bridge, per-thread agent routing, and WeChat tools",
   "license": "UNLICENSED",
+  "packageManager": "pnpm@10.34.9",
   "exports": {
     ".": "./dist/index.js",
     "./client": "./client/client.js",

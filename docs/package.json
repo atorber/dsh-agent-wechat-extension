@@ -1,0 +1,22 @@
+{
+  "name": "@atorber/dsh-agent-wechat-extension-docs",
+  "type": "module",
+  "version": "0.0.1",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "reference": "node scripts/generate-reference.mjs",
+    "dev": "node scripts/generate-reference.mjs && astro dev",
+    "start": "node scripts/generate-reference.mjs && astro dev",
+    "build": "node scripts/generate-reference.mjs && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.32",
+    "astro": "^5.3",
+    "beautiful-mermaid": "1.1.3",
+    "satori": "^0.25.0",
+    "sharp": "^0.33"
+  }
+}

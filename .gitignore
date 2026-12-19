@@ -3,3 +3,9 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Docs site build output
+docs/.astro/
+docs/src/content/docs/reference/
+docs/public/og/
+docs/public/og-image.png

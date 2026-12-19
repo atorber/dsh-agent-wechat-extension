@@ -1,2 +1,9 @@
 packages:
   - vendor/shared
+  - docs
+
+# esbuild and sharp ship prebuilt binaries as optional dependencies; their
+# install scripts only verify that the right one is present.
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

@@ -2,7 +2,7 @@
 
 WeChat channel plugin for DeepSeek Harness (Cordis) hosts — the DSH counterpart of
 [`@agent-wechat/agent-wechat`](https://github.com/thisnick/agent-wechat) (OpenClaw). Design and
-milestones: [DESIGN.md](./DESIGN.md). User documentation: [English](./docs/README.md) · [简体中文](./docs/zh-cn/README.md) · [published site](https://atorber.github.io/dsh-agent-wechat-extension/).
+milestones: [DESIGN.md](./DESIGN.md). User documentation: [English](./docs/src/content/docs/index.mdx) · [简体中文](./docs/src/content/docs/zh-cn/index.mdx) · [published site](https://atorber.github.io/dsh-agent-wechat-extension/).
 
 **Status: M0–M5 delivered** (bridge, routing, replies, tools, admission, media
 annotations, voice calls). The gateway facade (M6) is not yet wired.

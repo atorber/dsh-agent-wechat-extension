@@ -1,0 +1,57 @@
+---
+title: dsh-agent-wechat-extension
+description: WeChat channel plugin for DeepSeek Harness (DSH). Your agent reads and replies to WeChat chats from your own account.
+template: splash
+hero:
+  tagline: Add WeChat as a channel in a DeepSeek Harness host. Your agent receives WeChat messages and replies from your account, with admission rules, owner-only tools, stickers, voice calls and message push.
+  image:
+    file: ../../assets/dsh-wechat.svg
+    alt: The plugin icon, a white chat bubble on a green rounded square
+  actions:
+    - text: Quick setup
+      link: /dsh-agent-wechat-extension/deepseek-harness/setup/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/atorber/dsh-agent-wechat-extension
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+```mermaid
+flowchart LR
+  DSH[DeepSeek Harness host] --> P["dsh-agent-wechat-extension"]
+  P --> D["wx serve (daemon)"]
+  D <--> W[WeChat servers]
+  D <--> P2[("Your WeChat profile")]
+```
+
+The plugin connects a DeepSeek Harness (DSH) host to a running native WeChat daemon. `wx serve` talks to WeChat directly, so no WeChat app or desktop runs, and every chat stays in WeChat's own data format. It is the DSH counterpart of the [OpenClaw plugin](https://thisnick.github.io/agent-wechat/start/openclaw/).
+
+```yaml
+- id: dsh-agent-wechat-extension
+  name: '@atorber/dsh-agent-wechat-extension'
+  config:
+    native:
+      endpoint: 'http://127.0.0.1:6174'
+      accountId: 'ACCOUNT_ID'
+    dmPolicy: allowlist
+    dmAllowFrom:
+      - wxid_friend
+```
+
+<CardGrid>
+  <Card title="Get started" icon="rocket">
+    What you need, install the bundle, store the token and pick a run mode. [Quick setup →](/deepseek-harness/setup/)
+  </Card>
+  <Card title="Use it" icon="puzzle">
+    Who the bot answers, agent tools, read receipts, stickers, calls and call memory. [Who the bot answers →](/deepseek-harness/access/)
+  </Card>
+  <Card title="MCP server" icon="seti:json">
+    The lighter alternative: two tools over stdio, no channel. [Use the MCP server →](/deepseek-harness/mcp/)
+  </Card>
+  <Card title="Reference" icon="open-book">
+    Every tool and setting, generated from the plugin. [Tools reference →](/reference/tools/)
+  </Card>
+</CardGrid>

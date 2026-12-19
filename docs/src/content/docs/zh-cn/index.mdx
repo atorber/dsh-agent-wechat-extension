@@ -1,0 +1,57 @@
+---
+title: dsh-agent-wechat-extension
+description: DeepSeek Harness（DSH）微信通道插件。你的智能体以你自己的账号读取并回复微信聊天。
+template: splash
+hero:
+  tagline: 在 DeepSeek Harness 宿主中把微信添加为一个通道。智能体接收微信消息并以你的账号回复，支持准入规则、仅 owner 可用的工具、收藏表情、语音通话和消息推送。
+  image:
+    file: ../../../assets/dsh-wechat.svg
+    alt: 插件图标：绿色圆角方块上的白色聊天气泡
+  actions:
+    - text: 快速上手
+      link: /dsh-agent-wechat-extension/zh-cn/deepseek-harness/setup/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/atorber/dsh-agent-wechat-extension
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+```mermaid
+flowchart LR
+  DSH[DeepSeek Harness 宿主] --> P["dsh-agent-wechat-extension"]
+  P --> D["wx serve（守护进程）"]
+  D <--> W[微信服务器]
+  D <--> P2[("你的微信 profile")]
+```
+
+这个插件把 DeepSeek Harness（DSH）宿主连接到一个正在运行的原生微信守护进程。`wx serve` 直接与微信通信，不需要运行微信客户端或桌面端，所有聊天都保存在微信自己的数据格式里。它是 [OpenClaw 插件](https://thisnick.github.io/agent-wechat/start/openclaw/) 在 DSH 上的对应实现。
+
+```yaml
+- id: dsh-agent-wechat-extension
+  name: '@atorber/dsh-agent-wechat-extension'
+  config:
+    native:
+      endpoint: 'http://127.0.0.1:6174'
+      accountId: 'ACCOUNT_ID'
+    dmPolicy: allowlist
+    dmAllowFrom:
+      - wxid_friend
+```
+
+<CardGrid>
+  <Card title="开始使用" icon="rocket">
+    需要准备什么、安装 bundle、存放 token、选择运行模式。[快速上手 →](/deepseek-harness/setup/)
+  </Card>
+  <Card title="使用指南" icon="puzzle">
+    谁能得到回复、智能体工具、已读回执、收藏表情、通话与通话记忆。[谁能得到回复 →](/deepseek-harness/access/)
+  </Card>
+  <Card title="MCP 服务" icon="seti:json">
+    更轻量的替代方案：基于 stdio 的两个工具，不建通道。[使用 MCP 服务 →](/deepseek-harness/mcp/)
+  </Card>
+  <Card title="参考文档" icon="open-book">
+    由插件生成的完整工具与配置清单。[工具参考 →](/reference/tools/)
+  </Card>
+</CardGrid>
