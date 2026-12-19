@@ -57,7 +57,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 
 这个 bundle 为最关键的配置字段渲染了可视化表单——hub 地址（`native.endpoint`）、运行模式、单聊/群聊准入、owner 白名单、工具授权、calls 配置块和消息推送。编辑经由宿主设置服务写入 profile 补丁，因此 UI 与手工修改补丁是等价的。密钥永不显示；只显示诸如 `native.tokenCredentialRef` 这样的凭据*名称*。安装或升级 bundle 后，刷新一次浏览器。
 
-每个 wxid / 群 id 字段（`dmAllowFrom`、`groupAllowFrom`、`groupSenderAllowFrom`、`tools.ownerAllowFrom`、`calls.voice.inboundAllowFrom`、`push.targets`）都带**「从通讯录选择」**搜索。它通过宿主侧只读路由（`GET /plugins/wechat-channel/search`——只查联系人和群聊名称，绝不触碰消息内容）查询已连接的 hub，点选结果即在待保存列表中切换。通道未连接时该路由返回 `503`，选择器会显示内联的"未连接"提示而不是结果。
+每个 wxid / 群 id 字段（`dmAllowFrom`、`groupAllowFrom`、`groupSenderAllowFrom`、`tools.ownerAllowFrom`、`calls.voice.inboundAllowFrom`、`push.targets`）都带 **「从通讯录选择」** 搜索。它通过宿主侧只读路由（`GET /plugins/wechat-channel/search`——只查联系人和群聊名称，绝不触碰消息内容）查询已连接的 hub，点选结果即在待保存列表中切换。通道未连接时该路由返回 `503`，选择器会显示内联的"未连接"提示而不是结果。
 
 一个只读状态路由（`GET /plugins/wechat-channel/status`）报告 `running`、`serverId`、重试次数和任何错误。设置页面每 5 秒轮询一次，用彩色圆点显示：绿色=已连接，琥珀色=连接中，红色=已 park，灰色=已停止/未知。
 
