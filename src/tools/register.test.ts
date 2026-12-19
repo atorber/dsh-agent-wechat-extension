@@ -199,3 +199,61 @@ test('registered execute forwards args and the agent identity to the tool', asyn
   assert.deepEqual(value['echoed'], { limit: 5 });
   assert.equal(value['agentId'], 'agent-7');
 });
+
+test('registerWechatTools rolls back the tools that already landed when a later registration throws', () => {
+  const disposed: string[] = [];
+  const register = (definition: RegistrableToolDefinition): (() => void) => {
+    if (definition.name === 'wechat_search') {
+      throw new Error(`tool "${definition.name}" is already registered`);
+    }
+    return () => {
+      disposed.push(definition.name);
+    };
+  };
+  assert.throws(
+    () =>
+      registerWechatTools({
+        tools: [fakeTool('wechat_history'), fakeTool('wechat_search'), fakeTool('wechat_media')],
+        register,
+      }),
+    /already registered/,
+  );
+  assert.deepEqual(
+    disposed,
+    ['wechat_history'],
+    'a retry must not collide with a tool left behind by the failed attempt',
+  );
+});
+
+test('rollback keeps going when a disposer throws and still reports the registration failure', () => {
+  const disposed: string[] = [];
+  const register = (definition: RegistrableToolDefinition): (() => void) => {
+    if (definition.name === 'wechat_media') throw new Error('unsupported JSON schema');
+    return () => {
+      disposed.push(definition.name);
+      if (definition.name === 'wechat_history') throw new Error('dispose failed');
+    };
+  };
+  assert.throws(
+    () =>
+      registerWechatTools({
+        tools: [fakeTool('wechat_history'), fakeTool('wechat_search'), fakeTool('wechat_media')],
+        register,
+      }),
+    /unsupported JSON schema/,
+  );
+  assert.deepEqual(disposed, ['wechat_search', 'wechat_history'], 'newest first, none skipped');
+});
+
+test('the combined disposer unregisters every tool even when one disposer throws', () => {
+  const disposed: string[] = [];
+  const dispose = registerWechatTools({
+    tools: [fakeTool('wechat_history'), fakeTool('wechat_search')],
+    register: (definition) => () => {
+      disposed.push(definition.name);
+      if (definition.name === 'wechat_history') throw new Error('dispose failed');
+    },
+  });
+  assert.throws(dispose, /dispose failed/);
+  assert.deepEqual(disposed, ['wechat_history', 'wechat_search']);
+});

@@ -404,7 +404,8 @@ export function wechatForwardTool(deps: ToolDeps, timing: ForwardTiming = {}): W
       type: "object",
       properties: {
         status: { type: "string", enum: [...FORWARD_STATUSES] },
-        operationId: { type: ["string", "null"] },
+        // oneOf, not a type array: the registry's enforced subset rejects type arrays.
+        operationId: { oneOf: [{ type: "string" }, { type: "null" }] },
         state: { type: "string" },
         items: { type: "array", items: { type: "object", additionalProperties: true } },
         idempotencyKey: { type: "string" },

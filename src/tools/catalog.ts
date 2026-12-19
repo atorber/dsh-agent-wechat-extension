@@ -19,7 +19,7 @@ import { forwardTools } from './forward.ts';
 import { contactCardTools } from './contact-card.ts';
 import { sendMediaTools } from './send-media.ts';
 import { replyTools } from './reply.ts';
-import type { ToolDeps } from './shared.ts';
+import type { ToolDeps, WechatToolDefinition } from './shared.ts';
 
 export interface CatalogToolEntry {
   readonly name: string;
@@ -34,10 +34,13 @@ export interface CatalogToolEntry {
     | 'opt-in via push config';
 }
 
-export function wechatToolCatalog(): CatalogToolEntry[] {
+/**
+ * Every WeChat tool definition, built from synthetic deps that are never
+ * invoked — name, description, parameters and the output schema are declared
+ * statically on each definition.
+ */
+export function wechatToolDefinitions(): WechatToolDefinition[] {
   const syntheticDeps = undefined as unknown as ToolDeps;
-  const currentChat = new Set(DEFAULT_GRANTS.currentChat);
-  const owner = new Set(DEFAULT_GRANTS.owner);
   return [
     ...currentChatTools(syntheticDeps),
     ...accountTools(syntheticDeps),
@@ -51,7 +54,13 @@ export function wechatToolCatalog(): CatalogToolEntry[] {
     ...callTools(syntheticDeps),
     // Same pattern for push: documented, but only registered when armed.
     ...pushTools(syntheticDeps),
-  ].map((tool) => ({
+  ];
+}
+
+export function wechatToolCatalog(): CatalogToolEntry[] {
+  const currentChat = new Set(DEFAULT_GRANTS.currentChat);
+  const owner = new Set(DEFAULT_GRANTS.owner);
+  return wechatToolDefinitions().map((tool) => ({
     name: tool.name,
     description: tool.description,
     parameters: tool.parameters,

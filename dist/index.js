@@ -23317,7 +23317,8 @@ function wechatForwardTool(deps, timing = {}) {
       type: "object",
       properties: {
         status: { type: "string", enum: [...FORWARD_STATUSES] },
-        operationId: { type: ["string", "null"] },
+        // oneOf, not a type array: the registry's enforced subset rejects type arrays.
+        operationId: { oneOf: [{ type: "string" }, { type: "null" }] },
         state: { type: "string" },
         items: { type: "array", items: { type: "object", additionalProperties: true } },
         idempotencyKey: { type: "string" },
@@ -23529,10 +23530,11 @@ function wechatSendContactCardTool(deps, timing = {}) {
         send: {
           type: "object",
           properties: {
-            id: { type: ["string", "null"] },
+            // oneOf, not a type array: the registry's enforced subset rejects type arrays.
+            id: { oneOf: [{ type: "string" }, { type: "null" }] },
             state: { type: "string" },
-            serverId: { type: ["string", "null"] },
-            messageId: { type: ["string", "null"] }
+            serverId: { oneOf: [{ type: "string" }, { type: "null" }] },
+            messageId: { oneOf: [{ type: "string" }, { type: "null" }] }
           },
           additionalProperties: true
         },
@@ -24289,33 +24291,54 @@ function projectBlocks(blocks, resolveImageRef) {
   });
 }
 function registerWechatTools(options) {
-  const disposers = options.tools.map(
-    (tool) => options.register(
-      {
-        name: tool.name,
-        description: tool.description,
-        parameters: tool.parameters,
-        output: {
-          schema: tool.output.schema,
-          render: (args, value) => projectBlocks(tool.output.render(args, value), options.resolveImageRef)
-        },
-        // The registry hands a superset of ToolRunContextLike (agent + signal);
-        // the tool layer only ever reads those two fields.
-        execute: (args, exec) => tool.execute(args, exec)
-      },
-      options.activation === void 0 ? void 0 : {
-        when: async (context) => {
-          try {
-            return await options.activation(tool.name, context);
-          } catch {
-            return false;
+  const disposers = [];
+  try {
+    for (const tool of options.tools) {
+      disposers.push(
+        options.register(
+          {
+            name: tool.name,
+            description: tool.description,
+            parameters: tool.parameters,
+            output: {
+              schema: tool.output.schema,
+              render: (args, value) => projectBlocks(tool.output.render(args, value), options.resolveImageRef)
+            },
+            // The registry hands a superset of ToolRunContextLike (agent + signal);
+            // the tool layer only ever reads those two fields.
+            execute: (args, exec) => tool.execute(args, exec)
+          },
+          options.activation === void 0 ? void 0 : {
+            when: async (context) => {
+              try {
+                return await options.activation(tool.name, context);
+              } catch {
+                return false;
+              }
+            }
           }
-        }
+        )
+      );
+    }
+  } catch (error51) {
+    for (const dispose of [...disposers].reverse()) {
+      try {
+        dispose();
+      } catch {
       }
-    )
-  );
+    }
+    throw error51;
+  }
   return () => {
-    for (const dispose of disposers) dispose();
+    let failure;
+    for (const dispose of disposers) {
+      try {
+        dispose();
+      } catch (error51) {
+        failure ??= error51;
+      }
+    }
+    if (failure !== void 0) throw failure;
   };
 }
 
@@ -24654,6 +24677,7 @@ async function assembleWechatBinding(deps) {
   let replyHandle;
   let coordinator;
   let disposeCalls;
+  let disposeRegisteredTools;
   try {
     replyHandle = await traceStep(
       "assemble",
@@ -24998,7 +25022,7 @@ ${clipText(transcript, 24e3)}`
       ...pushSender === void 0 ? [] : pushTools(toolDeps)
     ];
     debugTrace("assemble", `registering ${wechatTools.length} tools (ctx.tools ${ctx.tools === void 0 ? "absent" : "present"})`);
-    const disposeTools = ctx.tools === void 0 ? () => {
+    disposeRegisteredTools = ctx.tools === void 0 ? () => {
     } : registerWechatTools({
       tools: wechatTools,
       // Boundary cast: the registry's ToolDefinition widens exec beyond
@@ -25023,6 +25047,7 @@ ${clipText(transcript, 24e3)}`
       }
     });
     debugTrace("assemble", "tools registered");
+    const disposeTools = disposeRegisteredTools;
     const directoryAccountId = config2.native?.accountId ?? DEFAULT_ACCOUNT;
     return {
       runtime,
@@ -25042,6 +25067,10 @@ ${clipText(transcript, 24e3)}`
       )
     };
   } catch (error51) {
+    try {
+      disposeRegisteredTools?.();
+    } catch {
+    }
     await disposeCalls?.().catch(() => {
     });
     await replyHandle.dispose().catch(() => {
@@ -25261,10 +25290,8 @@ function errorText5(error51) {
 }
 
 // src/tools/catalog.ts
-function wechatToolCatalog() {
+function wechatToolDefinitions() {
   const syntheticDeps = void 0;
-  const currentChat = new Set(DEFAULT_GRANTS.currentChat);
-  const owner = new Set(DEFAULT_GRANTS.owner);
   return [
     ...currentChatTools(syntheticDeps),
     ...accountTools(syntheticDeps),
@@ -25278,7 +25305,12 @@ function wechatToolCatalog() {
     ...callTools(syntheticDeps),
     // Same pattern for push: documented, but only registered when armed.
     ...pushTools(syntheticDeps)
-  ].map((tool) => ({
+  ];
+}
+function wechatToolCatalog() {
+  const currentChat = new Set(DEFAULT_GRANTS.currentChat);
+  const owner = new Set(DEFAULT_GRANTS.owner);
+  return wechatToolDefinitions().map((tool) => ({
     name: tool.name,
     description: tool.description,
     parameters: tool.parameters,

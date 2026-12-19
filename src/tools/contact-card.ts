@@ -273,10 +273,11 @@ export function wechatSendContactCardTool(deps: ToolDeps, timing: ContactCardTim
         send: {
           type: "object",
           properties: {
-            id: { type: ["string", "null"] },
+            // oneOf, not a type array: the registry's enforced subset rejects type arrays.
+            id: { oneOf: [{ type: "string" }, { type: "null" }] },
             state: { type: "string" },
-            serverId: { type: ["string", "null"] },
-            messageId: { type: ["string", "null"] },
+            serverId: { oneOf: [{ type: "string" }, { type: "null" }] },
+            messageId: { oneOf: [{ type: "string" }, { type: "null" }] },
           },
           additionalProperties: true,
         },

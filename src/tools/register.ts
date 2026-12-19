@@ -6,7 +6,9 @@
  * - name/description/parameters pass through (the model-facing parameters
  *   schema is not schema-enforced by the registry);
  * - output schemas are already authored inside the enforced JsonSchemaNode
- *   subset (type/properties/required/items/additionalProperties/enum/const);
+ *   subset (type/properties/required/items/additionalProperties/enum/const/
+ *   oneOf — notably no `type` arrays, so a nullable field is a `oneOf` of
+ *   `string` and `null`);
  * - text blocks pass through unchanged;
  * - image blocks resolve through the media sink's attachment table and
  *   degrade to an explicit text placeholder when the reference is unknown —
@@ -155,38 +157,67 @@ export interface RegisterWechatToolsOptions {
 /**
  * Register every WeChat tool with the DSH registry and return one combined
  * disposer that unregisters all of them (plugin unload / config reload).
+ *
+ * Registration is all-or-nothing. The registry rejects a definition before it
+ * lands (an output schema outside the enforced JsonSchema subset, a duplicate
+ * name), and a half-registered set would make every later activation retry
+ * fail with `tool "<name>" is already registered`. So a failure undoes the
+ * tools that already landed, newest first, and rethrows.
  */
 export function registerWechatTools(options: RegisterWechatToolsOptions): () => void {
-  const disposers = options.tools.map((tool) =>
-    options.register(
-      {
-        name: tool.name,
-        description: tool.description,
-        parameters: tool.parameters,
-        output: {
-          schema: tool.output.schema,
-          render: (args: unknown, value: unknown) =>
-            projectBlocks(tool.output.render(args, value), options.resolveImageRef),
-        },
-        // The registry hands a superset of ToolRunContextLike (agent + signal);
-        // the tool layer only ever reads those two fields.
-        execute: (args: unknown, exec: unknown) => tool.execute(args, exec as ToolRunContextLike),
-      },
-      options.activation === undefined
-        ? undefined
-        : {
-            when: async (context: unknown) => {
-              try {
-                return await options.activation!(tool.name, context as ToolActivationContextLike);
-              } catch {
-                // Never fail step preparation over a visibility check.
-                return false;
-              }
+  const disposers: Array<() => void> = [];
+  try {
+    for (const tool of options.tools) {
+      disposers.push(
+        options.register(
+          {
+            name: tool.name,
+            description: tool.description,
+            parameters: tool.parameters,
+            output: {
+              schema: tool.output.schema,
+              render: (args: unknown, value: unknown) =>
+                projectBlocks(tool.output.render(args, value), options.resolveImageRef),
             },
+            // The registry hands a superset of ToolRunContextLike (agent + signal);
+            // the tool layer only ever reads those two fields.
+            execute: (args: unknown, exec: unknown) => tool.execute(args, exec as ToolRunContextLike),
           },
-    ),
-  );
+          options.activation === undefined
+            ? undefined
+            : {
+                when: async (context: unknown) => {
+                  try {
+                    return await options.activation!(tool.name, context as ToolActivationContextLike);
+                  } catch {
+                    // Never fail step preparation over a visibility check.
+                    return false;
+                  }
+                },
+              },
+        ),
+      );
+    }
+  } catch (error) {
+    for (const dispose of [...disposers].reverse()) {
+      try {
+        dispose();
+      } catch {
+        // Best effort: the registration failure is the error worth reporting.
+      }
+    }
+    throw error;
+  }
   return () => {
-    for (const dispose of disposers) dispose();
+    let failure: unknown;
+    for (const dispose of disposers) {
+      try {
+        dispose();
+      } catch (error) {
+        // One failing disposer must not strand the tools registered after it.
+        failure ??= error;
+      }
+    }
+    if (failure !== undefined) throw failure;
   };
 }

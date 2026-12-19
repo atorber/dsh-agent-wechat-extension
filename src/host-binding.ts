@@ -595,6 +595,9 @@ export async function assembleWechatBinding(deps: AssemblyDeps): Promise<WechatB
   // Calls wiring (M5) — assigned inside the try so the catch can tear it down.
   let coordinator: CallCoordinator | undefined;
   let disposeCalls: (() => Promise<void>) | undefined;
+  // Same for the tools: anything that throws after they landed must not leave
+  // them registered for the next activation retry.
+  let disposeRegisteredTools: (() => void) | undefined;
   try {
     // 2. Host-driven reply projection (committed assistant text per turn).
     replyHandle = await traceStep('assemble', 'projection register', () =>
@@ -1040,7 +1043,7 @@ export async function assembleWechatBinding(deps: AssemblyDeps): Promise<WechatB
       ...(pushSender === undefined ? [] : pushTools(toolDeps)),
     ];
     debugTrace('assemble', `registering ${wechatTools.length} tools (ctx.tools ${ctx.tools === undefined ? 'absent' : 'present'})`);
-    const disposeTools: () => void =
+    disposeRegisteredTools =
       ctx.tools === undefined
         ? () => {}
         : registerWechatTools({
@@ -1071,6 +1074,7 @@ export async function assembleWechatBinding(deps: AssemblyDeps): Promise<WechatB
           });
 
     debugTrace('assemble', 'tools registered');
+    const disposeTools = disposeRegisteredTools;
     const directoryAccountId = config.native?.accountId ?? DEFAULT_ACCOUNT;
     return {
       runtime,
@@ -1090,6 +1094,11 @@ export async function assembleWechatBinding(deps: AssemblyDeps): Promise<WechatB
       ),
     };
   } catch (error) {
+    try {
+      disposeRegisteredTools?.();
+    } catch {
+      // Best effort: the original failure is the one worth reporting.
+    }
     await disposeCalls?.().catch(() => {});
     await replyHandle.dispose().catch(() => {});
     await domain.close();
