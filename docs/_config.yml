@@ -2,6 +2,9 @@ title: dsh-agent-wechat-extension
 description: WeChat channel plugin for DeepSeek Harness (DSH)
 theme: minima
 baseurl: "/dsh-agent-wechat-extension"
+header_pages:
+  - README.md
+  - zh-cn/README.md
 markdown: kramdown
 kramdown:
   input: GFM

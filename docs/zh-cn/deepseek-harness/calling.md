@@ -2,7 +2,7 @@
 
 在 DeepSeek Harness 中配置语音通话、对话模式、凭据和智能体咨询。
 
-在 `calls` 键下配置通话。语音默认禁用。语音支持单聊通话和单独配置的会议。两者都支持[实时语音或智能体加 TTS 对话](#模型与行为)。
+在 `calls` 键下配置通话。语音默认禁用。语音支持单聊通话和单独配置的会议。两者都支持[实时语音或智能体加 TTS 对话](#models-and-behavior)。
 
 ## 连接守护进程
 
@@ -77,7 +77,7 @@ calls:
 
 可选的 `wechat_call` 工具支持 `conference_start`（`groupId`、`contactIds`）和 `invite`（`callId`、`contactIds`）。工具请求者仍需要 owner 单聊授权和 `outboundToolAllowFrom`。发起或邀请还要求 `outboundPolicy: allowlist` 且每个被邀请者都在 `outboundAllowTo` 中。提交不是送达凭证；用 `status` 查看成员名单。
 
-## 模型与行为
+## 模型与行为 {#models-and-behavior}
 
 下面所有路径都相对于 `calls.voice`。
 
