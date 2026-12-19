@@ -73,7 +73,7 @@ Next: decide [who the bot answers](./access.md), which
 [tools](./tools.md) it gets, and whether to enable
 [calling](./calling.md).
 
-## Settings UI \{#settings-ui}
+## Settings UI {#settings-ui}
 
 The bundle renders a visual form for the most relevant config fields — hub
 address (`native.endpoint`), run mode, DM/group admission, owner allowlist, tool

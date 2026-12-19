@@ -2,7 +2,7 @@
 
 通过仅 owner 可用的 DeepSeek Harness 工具准备媒体并管理收藏表情。
 
-用仅 owner 可用的 `wechat_stickers` 工具管理已配置账号的收藏表情。它只在 owner 私聊中可用（参见[智能体工具](./tools.md#仅-owner-单聊)）。
+用仅 owner 可用的 `wechat_stickers` 工具管理已配置账号的收藏表情。它只在 owner 私聊中可用（参见[智能体工具](./tools.md#owner-dm-only)）。
 
 1. 列出账号的收藏表情。
 

@@ -17,7 +17,7 @@ DeepSeek Harness 智能体可以调用的微信工具，以及权限层级如何
 | `wechat_recall` | 撤回你的账号在本聊天发出的一条消息 |
 | `wechat_send_share` | 发送链接卡片（标题、URL、可选描述和缩略图） |
 
-## 仅 owner 单聊
+## 仅 owner 单聊 {#owner-dm-only}
 
 这些工具跨已配置的账号工作，需要 **owner 私聊**——即发送者在 `tools.ownerAllowFrom` 中的单聊。它们在群聊或其他人的聊天里永远不会出现。
 
@@ -70,7 +70,7 @@ tools:
 >
 > 可选的 `wechat_call` 是第十七个工具：检查状态、发起允许的单聊语音通话、开始或加入已配置的会议、邀请允许的联系人，或结束插件持有的通话。它需要 owner 单聊授权加上 `outboundToolAllowFrom`；仅有消息权限不会授予它。参见[设置通话](./calling.md)。
 >
-> ## 消息推送
+> ## 消息推送 {#message-push}
 >
 > 可选的 `wechat_push` 工具向预配置的微信 id 或群 id（群 id 以 `@chatroom` 结尾）发送单向通知消息。它有意打破了层级模型——配置的白名单**就是**授权边界：
 >

@@ -101,7 +101,7 @@ tools:
 > `outboundToolAllowFrom`; messaging permission alone doesn't grant it. See
 > [Set up calling](./calling.md).
 >
-> ## Message push
+> ## Message push {#message-push}
 >
 > The optional `wechat_push` tool sends a one-way notification message to
 > pre-configured WeChat ids or group ids (group ids end with `@chatroom`). It

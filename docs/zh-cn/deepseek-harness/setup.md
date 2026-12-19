@@ -46,7 +46,7 @@
 
 接下来：决定[谁能得到回复](./access.md)、智能体获得哪些[工具](./tools.md)，以及是否启用[通话](./calling.md)。
 
-## 设置界面 \{#settings-ui}
+## 设置界面 {#settings-ui}
 
 这个 bundle 为最关键的配置字段渲染了可视化表单——hub 地址（`native.endpoint`）、运行模式、单聊/群聊准入、owner 白名单、工具授权、calls 配置块和消息推送。编辑经由宿主设置服务写入 profile 补丁，因此 UI 与手工修改补丁是等价的。密钥永不显示；只显示诸如 `native.tokenCredentialRef` 这样的凭据*名称*。安装或升级 bundle 后，刷新一次浏览器。
 
@@ -61,4 +61,4 @@
 > - **token 放在凭据存储里**，通过 `native.tokenCredentialRef` 引用。不要写进配置，也不要提交到版本控制。
 > - **fail-soft 设计。** 守护进程不可达或凭据无法解析时，通道进入 park 并按指数退避重试；绝不会把异常抛给宿主的插件加载器。
 > - **语音通话是可选的**，需要一个 `calls` 配置块和可解析的语音 API key；参见[设置通话](./calling.md)。
-> - **消息推送同样是可选的。** 设置 `push.enabled: true` 后，`wechat_push` 工具让任意 DSH 会话通知白名单里的微信 id 和群聊；参见[消息推送](./tools.md#消息推送)。
+> - **消息推送同样是可选的。** 设置 `push.enabled: true` 后，`wechat_push` 工具让任意 DSH 会话通知白名单里的微信 id 和群聊；参见[消息推送](./tools.md#message-push)。
